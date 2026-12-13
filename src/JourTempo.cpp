@@ -18,7 +18,7 @@
 #error "JourTempo supports ESP32 and ESP8266 boards only."
 #endif
 
-#define JOURTEMPO_VERSION "1.0.0"
+#define JOURTEMPO_VERSION "1.1.0"
 
 const char* const JourTempo::URL = "https://jourtempo.fr/api/v1/tempo.json";
 const char* const JourTempo::ATTRIBUTION = "Couleurs Tempo : RTE, via Jour Tempo (jourtempo.fr)";
@@ -119,6 +119,10 @@ JourTempo::Result JourTempo::fetch() {
   jourtempo::Snapshot fresh;
   if (!jourtempo::readDocument(doc.as<JsonVariantConst>(), fresh)) return Result::InvalidData;
 
+  // "yesterday" missing from the answer: the colour read the day before is the same one.
+  if (fresh.yesterday == Color::Unknown && _snapshot.valid && _snapshot.todayDay == fresh.todayDay - 1) {
+    fresh.yesterday = _snapshot.today;
+  }
   _snapshot = fresh;
   _lastSuccessMs = uptimeMs();
   if (haveServerTime) {

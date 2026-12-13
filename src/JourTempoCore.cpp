@@ -161,12 +161,15 @@ Color resolveToday(const Snapshot& s, int64_t nowUtc) {
   int32_t day = tempoDay(nowUtc);
   if (day == s.todayDay) return s.today;
   if (day == s.tomorrowDay) return s.tomorrow;  // past 06:00 the announced "tomorrow" is today
+  if (day == s.todayDay - 1) return s.yesterday;  // before 06:00, data read after midnight
   return Color::Unknown;
 }
 
 Color resolveTomorrow(const Snapshot& s, int64_t nowUtc) {
   if (isExpired(s, nowUtc)) return Color::Unknown;
-  if (tempoDay(nowUtc) == s.todayDay) return s.tomorrow;
+  int32_t day = tempoDay(nowUtc);
+  if (day == s.todayDay) return s.tomorrow;
+  if (day == s.todayDay - 1) return s.today;  // before 06:00, data read after midnight
   return Color::Unknown;  // the day after "tomorrow" is not in the snapshot
 }
 

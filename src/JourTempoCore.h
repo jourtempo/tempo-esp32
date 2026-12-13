@@ -14,6 +14,7 @@ enum class Color : uint8_t { Unknown = 0, Blue = 1, White = 2, Red = 3 };
 // Data kept from one successful read of tempo.json.
 struct Snapshot {
   bool valid = false;
+  Color yesterday = Color::Unknown;  // still billed from 00:00 to 06:00, after the API moved to the new date
   Color today = Color::Unknown;
   Color tomorrow = Color::Unknown;
   int32_t todayDay = 0;       // days since 1970-01-01 of aujourdhui.date

@@ -26,6 +26,8 @@ void buildFilter(JsonDocument& filter) {
   filter.clear();
   filter["perime_apres"] = true;
   filter["collecte_le"] = true;
+  filter["hier"]["date"] = true;
+  filter["hier"]["code"] = true;
   filter["aujourdhui"]["date"] = true;
   filter["aujourdhui"]["code"] = true;
   filter["demain"]["date"] = true;
@@ -51,6 +53,11 @@ bool readDocument(JsonVariantConst root, Snapshot& out) {
   s.today = colorFromCode(todayCode);
   if (s.today == Color::Unknown) return false;  // today is always published: anything else is an error
   s.tomorrow = colorFromCode(tomorrowCode);     // "inconnu" before RTE's announcement
+
+  int32_t yesterdayDay;
+  if (parseDate(root["hier"]["date"], yesterdayDay) && yesterdayDay == s.todayDay - 1) {
+    s.yesterday = colorFromCode(root["hier"]["code"]);
+  }
 
   JsonVariantConst counters = root["saison"]["compteurs"];
   s.remaining[(uint8_t)Color::Blue] = readCount(counters["bleu"]["restants"]);

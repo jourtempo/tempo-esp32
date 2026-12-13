@@ -97,6 +97,21 @@ static void testResolve() {
   CHECK(resolveToday(s, morning) == Color::Red);
   CHECK(resolveTomorrow(s, morning) == Color::Unknown);
 
+  // Data read after midnight: the API already moved to 7 December, the bill is still on 6 December.
+  Snapshot n;
+  n.valid = true;
+  n.yesterday = Color::Blue;
+  n.today = Color::Red;
+  parseDate("2026-12-07", n.todayDay);
+  parseDate("2026-12-08", n.tomorrowDay);
+  n.expiresUtc = iso("2026-12-08T12:00:00+01:00");
+  CHECK(resolveToday(n, iso("2026-12-07T00:08:00+01:00")) == Color::Blue);
+  CHECK(resolveTomorrow(n, iso("2026-12-07T00:08:00+01:00")) == Color::Red);
+  CHECK(resolveToday(n, iso("2026-12-07T05:59:59+01:00")) == Color::Blue);
+  CHECK(resolveTomorrow(n, iso("2026-12-07T05:59:59+01:00")) == Color::Red);
+  CHECK(resolveToday(n, iso("2026-12-07T06:00:00+01:00")) == Color::Red);
+  CHECK(resolveTomorrow(n, iso("2026-12-07T06:00:00+01:00")) == Color::Unknown);
+
   int64_t expired = iso("2026-10-17T12:00:00+02:00");
   CHECK(isExpired(s, expired));
   CHECK(resolveToday(s, expired) == Color::Unknown);
@@ -126,6 +141,12 @@ static void testJson(const char* path) {
   CHECK(s.valid && s.today == Color::White && s.tomorrow == Color::Unknown);
   CHECK(s.remaining[(int)Color::Red] == 20 && strcmp(s.expiresAt, "2026-12-04T12:00:00+01:00") == 0);
   CHECK(resolveTomorrow(s, iso("2026-12-03T09:00:00+01:00")) == Color::Unknown);
+
+  const char* night =
+      "{\"perime_apres\":\"2026-12-08T12:00:00+01:00\",\"hier\":{\"date\":\"2026-12-06\",\"code\":\"bleu\"},"
+      "\"aujourdhui\":{\"date\":\"2026-12-07\",\"code\":\"rouge\"},\"demain\":{\"date\":\"2026-12-08\",\"code\":\"inconnu\"}}";
+  CHECK(parseTempoJson(night, strlen(night), s) && s.yesterday == Color::Blue);
+  CHECK(resolveToday(s, iso("2026-12-07T03:00:00+01:00")) == Color::Blue);
 
   const char* broken = "{\"aujourdhui\":{\"date\":\"2026-12-03\",\"code\":\"blanc\"}";
   CHECK(!parseTempoJson(broken, strlen(broken), s) && !s.valid);

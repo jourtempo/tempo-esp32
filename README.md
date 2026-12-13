@@ -27,8 +27,8 @@ void loop() {
 - **Never a guessed colour.** `Unknown` is returned when tomorrow is not announced yet (RTE announces it around
   10:30, Paris time), when no data could be read, or when the data has expired.
 - **Network loss**: a failed request keeps the previous data until it expires, then the colours become `Unknown`.
-- **Tempo day**: a Tempo day runs from 06:00 to 06:00 (Paris time), as billed. Between 06:00 and the next read, the
-  colour announced as "tomorrow" is returned as today's.
+- **Tempo day**: a Tempo day runs from 06:00 to 06:00 (Paris time), as billed. At 03:00, `today()` is still the colour
+  of the day before. The switch happens at 06:00 sharp, without waiting for the next read.
 - **Polite by design**: one request every 30 minutes by default, **never less than 10 minutes** between two requests
   (also after an error). Calling `update()` in every `loop()` is fine.
 - **Clock**: uses the system clock when set (NTP), otherwise the `Date` header of the last answer plus the board
@@ -95,7 +95,8 @@ l'API gratuite de [Jour Tempo](https://jourtempo.fr/api/), sans clé ni compte. 
 - **Jamais de couleur devinée** : `Unknown` tant que la couleur de demain n'est pas annoncée (vers 10 h 30), sans
   donnée lue, ou quand la date `perime_apres` est dépassée.
 - **Coupure réseau** : la dernière donnée reste utilisée jusqu'à sa péremption, puis tout passe à `Unknown`.
-- **Jour Tempo** de 6 h à 6 h (heure de Paris), comme la facturation.
+- **Jour Tempo** de 6 h à 6 h (heure de Paris), comme la facturation : à 3 h du matin, `today()` est encore la couleur de
+  la veille. Depuis la version 1.1.0, ces heures ne donnent plus `Unknown`.
 - **Bon usage** : une requête toutes les 30 minutes par défaut, **jamais moins de 10 minutes** entre deux requêtes,
   même après une erreur. Appeler `update()` dans chaque `loop()` ne pose pas de problème.
 - Installation : gestionnaire de bibliothèques de l'IDE Arduino (recherche `JourTempo`, installe aussi ArduinoJson 7),
